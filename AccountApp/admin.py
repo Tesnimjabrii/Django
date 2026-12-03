@@ -1,83 +1,53 @@
 
 from django.contrib import admin
-from .models import Patient, Doctor, Specialty, User
+from django.contrib.auth.admin import UserAdmin
+
+from .models import *
+from AppointmentApp.models import Appointment
 
 
-# Gestion des utilisateurs
+# Register your models here.
+
+# admin.site.register(User)
+# admin.site.register(Doctor)
+
+
 @admin.register(User)
-class UserAdmin(admin.ModelAdmin):
-    list_display = (
-        'username',
-        'first_name',
-        'last_name',
-        'email',
-        'is_active',
-        'is_staff',
+class UserAdminPerso(UserAdmin):
+
+    add_fieldsets = UserAdmin.add_fieldsets + (
+        ("Information", {
+            'fields': ("email", "first_name", "last_name")
+        }),
     )
 
-    search_fields = ('username', 'first_name', 'last_name', 'email')
 
-    list_filter = ('is_active', 'is_staff')
-
-    ordering = ('username',)
-
-
-# Gestion des médecins
-@admin.register(Doctor)
-class DoctorAdmin(admin.ModelAdmin):
-    list_display = (
-        'username',
-        'first_name',
-        'last_name',
-        'license_number',
-        'phone',
-        'created_at',
-    )
-
-    search_fields = (
-        'username',
-        'first_name',
-        'last_name',
-        'license_number',
-        'phone',
-    )
-
-    list_filter = ('created_at', 'is_active')
-
-    ordering = ('-created_at',)
+class AppointmentStocked(admin.StackedInline):
+    model = Appointment
+    extra = 1
 
 
-# Gestion des patients
-@admin.register(Patient)
-class PatientAdmin(admin.ModelAdmin):
-    list_display = (
-        'username',
-        'first_name',
-        'last_name',
-        'national_id',
-        'phone',
-        'birth_date',
-        'created_at',
-    )
+class DoctorPersoClass(admin.ModelAdmin):
 
-    search_fields = (
-        'username',
-        'first_name',
-        'last_name',
-        'national_id',
-        'phone',
-    )
+    inlines = [AppointmentStocked]
 
-    list_filter = ('birth_date', 'created_at')
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.set_password(obj.password)
 
-    ordering = ('-created_at',)
+        return super().save_model(request, obj, form, change)
 
 
-# Gestion des spécialités
-@admin.register(Specialty)
-class SpecialtyAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name')
+class PatientPersoClass(admin.ModelAdmin):
 
-    search_fields = ('name',)
+    def save_model(self, request, obj, form, change):
+        if not change:
+            obj.set_password(obj.password)
 
-    ordering = ('name',)
+        return super().save_model(request, obj, form, change)
+
+
+# Liste des appointments inside doctors
+admin.site.register(Doctor, DoctorPersoClass)
+admin.site.register(Patient, PatientPersoClass)
+admin.site.register(Specialty)

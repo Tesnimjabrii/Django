@@ -2,7 +2,7 @@ from django.db import models
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.utils import timezone
-
+from .models import *
 
 class Appointment(models.Model):
     reason = models.TextField()
